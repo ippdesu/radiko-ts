@@ -47,8 +47,8 @@ radiko-ts record --url ... --format mp3    # 重编码
 radiko-ts record --url ... --dry-run
 
 # 代理
-radiko-ts record --url ... --proxy http://127.0.0.1:7897
-radiko-ts record --url ... --proxy socks5://127.0.0.1:7897
+radiko-ts record --url ... --proxy http://127.0.0.1:<port>
+radiko-ts record --url ... --proxy socks5://127.0.0.1:<port>
 ```
 
 ### 参数说明
@@ -117,10 +117,10 @@ radiko 免费收听仅限日本 IP：`auth2` 会校验收听区域，区域外�
 
 ```bash
 # 常驻守护
-radiko-ts schedule --config jobs.json --proxy http://127.0.0.1:7897
+radiko-ts schedule --config jobs.json --proxy http://127.0.0.1:<port>
 
 # 单次巡检后退出（适合系统计划任务）
-radiko-ts schedule --config jobs.json --proxy http://127.0.0.1:7897 --run-once
+radiko-ts schedule --config jobs.json --proxy http://127.0.0.1:<port> --run-once
 ```
 
 Windows 计划任务示例（每 30 分钟执行一次单次巡检）：

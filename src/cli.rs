@@ -31,7 +31,7 @@ pub enum Cmd {
         /// 输出格式: aac(默认, 纯拼接不转码) | m4a | mp3
         #[arg(long, default_value = "aac")]
         format: String,
-        /// 代理，如 http://127.0.0.1:7897 或 socks5://127.0.0.1:7897（也可用环境变量 RADIKO_PROXY）
+        /// 代理，如 http://127.0.0.1:<port> 或 socks5://127.0.0.1:<port>（也可用环境变量 RADIKO_PROXY）
         #[arg(long)]
         proxy: Option<String>,
         /// 分片并发下载数
