@@ -53,7 +53,7 @@ mod tests {
 
     #[test]
     fn partial_key_matches_probe() {
-        // 实测向量：offset=8 length=16 -> M2MwM2IzNTJlMWVmMmZkNg==
+        // 验证向量：offset=8 length=16 -> M2MwM2IzNTJlMWVmMmZkNg==
         assert_eq!(
             partial_key(FALLBACK_FULL_KEY, 8, 16),
             "M2MwM2IzNTJlMWVmMmZkNg=="

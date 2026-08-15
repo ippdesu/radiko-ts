@@ -11,10 +11,10 @@ pub struct Auth {
 const AUTH1_URL: &str = "https://radiko.jp/v2/api/auth1";
 const AUTH2_URL: &str = "https://radiko.jp/v2/api/auth2";
 
-/// 现行认证流程（2026 实测）：
+/// 认证流程：
 /// 1. GET auth1（x-radiko-app: pc_html5, version: 0.0.1）-> token + keyoffset/keylength
 /// 2. partial key = base64(full_key[offset..offset+len])
-/// 3. GET auth2 -> 返回 "JP14,神奈川県,..."；OUT 表示区域外
+/// 3. GET auth2 -> 返回 "JPxx,地区名,..."；OUT 表示区域外
 pub async fn authenticate(client: &Client) -> Result<Auth> {
     let r = client
         .get(AUTH1_URL)

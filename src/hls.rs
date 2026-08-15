@@ -26,7 +26,7 @@ pub struct Window {
 }
 
 /// 拉取一个时间窗口（master -> medialist），返回窗口内分片
-/// 实测：窗口固定约 3 片（15s），seek 可任意快进；seek >= to 时返回 EXT-X-ENDLIST
+/// 窗口固定约 3 片（15s），seek 可任意快进；seek >= to 时返回 EXT-X-ENDLIST
 pub async fn fetch_window(
     client: &Client,
     pcu: &str,
@@ -111,7 +111,7 @@ mod tests {
     #[test]
     fn parses_media_playlist() {
         let text = "#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-TARGETDURATION:5\n\
-#EXT-X-MEDIA-SEQUENCE:26698641\n#EXT-X-PROGRAM-DATE-TIME:2026-08-12T01:00:00.040+09:00\n\
+#EXT-X-MEDIA-SEQUENCE:26698641\n#EXT-X-PROGRAM-DATE-TIME:2026-01-01T01:00:00.040+09:00\n\
 #EXTINF:5.035,\nhttps://tf-f-rpaa-radiko.smartstream.ne.jp/tf/segments/o/B/QRR/20260101/20260101_010000_abcde.aac\n\
 #EXTINF:5.035,\nhttps://tf-f-rpaa-radiko.smartstream.ne.jp/tf/segments/o/B/QRR/20260101/20260101_010005_fghij.aac\n\
 #EXT-X-ENDLIST\n";

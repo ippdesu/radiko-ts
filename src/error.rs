@@ -2,7 +2,7 @@ use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum AppError {
-    #[error("区域受限：auth2 返回 OUT。radiko 免费收听仅限日本 IP，请确认代理出口在日本（如切换 Clash 日本节点），或改用 premium 账号")]
+    #[error("区域受限：auth2 返回 OUT。radiko 免费收听仅限日本 IP，请确认代理出口位于日本，或改用 premium 账号")]
     GeoRestricted,
     #[error("在 {station} 的 {date} 节目中找不到开始时间 {cursor} 对应的节目")]
     ProgramNotFound {
