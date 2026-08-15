@@ -1,0 +1,25 @@
+[package]
+name = "radiko-ts"
+version = "0.1.0"
+edition = "2021"
+description = "radiko.jp タイムフリー 节目抓取/定时录制工具 (Rust)"
+license = "MIT"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+chrono = "0.4"
+clap = { version = "4", features = ["derive"] }
+indicatif = "0.17"
+quick-xml = "0.36"
+rand = "0.8"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "socks", "gzip"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "fs", "io-util", "sync", "signal"] }
+
+[profile.release]
+lto = true
+strip = true

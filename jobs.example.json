@@ -1,0 +1,21 @@
+{
+  "interval_min": 30,
+  "jobs": [
+    {
+      "name": "example-weekly-show",
+      "station": "QRR",
+      "title": "番組名（部分一致）",
+      "start_time": "2300",
+      "days": ["mon", "wed", "fri"],
+      "out_dir": "recordings",
+      "format": "aac"
+    },
+    {
+      "name": "example-title-match",
+      "station": "QRR",
+      "title": "キーワード",
+      "out_dir": "recordings",
+      "format": "m4a"
+    }
+  ]
+}
