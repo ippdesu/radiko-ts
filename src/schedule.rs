@@ -179,20 +179,20 @@ async fn run_pass(cfg: &ScheduleConfig, base_dir: &Path, proxy: Option<&str>) ->
     Ok(())
 }
 
-/// 近 7 天内符合 start_time + days 的候选时间（JST）
+/// 近 8 天内符合 start_time + days 的候选时间（JST，多一天覆盖 05:00 广播日边界）
 fn start_candidates(job: &Job, ht: &str, now: DateTime<FixedOffset>) -> Vec<DateTime<FixedOffset>> {
     let mut out = Vec::new();
     let Some(hm) = NaiveTime::parse_from_str(ht, "%H%M").ok() else {
         eprintln!("[schedule] 无法解析 start_time: {ht}");
         return out;
     };
-    for d in 0..7 {
+    for d in 0..8 {
         let day = now.date_naive() - Duration::days(d);
         if !day_ok(job, day.weekday()) {
             continue;
         }
         if let Some(cand) = day.and_time(hm).and_local_timezone(util::jst()).single() {
-            if cand <= now && now - cand <= Duration::days(7) {
+            if cand <= now {
                 out.push(cand);
             }
         }
@@ -239,7 +239,7 @@ async fn record_one(
         Ok(f) => f,
         Err(_) => return Ok(()),
     };
-    if now < ft || now > ft + Duration::days(7) {
+    if now < ft {
         return Ok(());
     }
     eprintln!("[schedule] 录制: {} - 「{}」", prog.ft, prog.title);
@@ -269,5 +269,30 @@ async fn record_one(
 fn save_state(path: &Path, state: &ScheduleState) {
     if let Ok(json) = serde_json::to_string_pretty(state) {
         let _ = std::fs::write(path, json);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn start_candidates_includes_broadcast_day_boundary() {
+        let job = Job {
+            name: "test".into(),
+            station: "YFM".into(),
+            title: None,
+            start_time: Some("0100".into()),
+            days: Some(vec!["wed".into()]),
+            out_dir: "recordings".into(),
+            format: None,
+            proxy: None,
+        };
+        let now = util::parse_ts("20261230022318").unwrap();
+        let cands: Vec<String> = start_candidates(&job, "0100", now)
+            .iter()
+            .map(util::fmt_ts)
+            .collect();
+        assert_eq!(cands, vec!["20261230010000", "20261223010000"]);
     }
 }

@@ -89,11 +89,11 @@ pub async fn record(opts: &RecordOptions) -> Result<PathBuf> {
         bail!(AppError::NotAired { ft: prog.ft.clone() });
     }
     if now > to + ChronoDuration::days(7) {
-        bail!(AppError::Expired {
-            ft: prog.ft.clone(),
-            to: prog.to.clone(),
-            now: util::fmt_ts(&now),
-        });
+        eprintln!(
+            "[warn] 节目结束时间已超过 7 天（结束 {}，当前 {}），跳过本地过期判定，交由服务端决定是否可下载",
+            prog.to,
+            now.format("%Y-%m-%d %H:%M:%S")
+        );
     }
     if now < to {
         eprintln!(

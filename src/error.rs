@@ -10,8 +10,8 @@ pub enum AppError {
         date: String,
         cursor: String,
     },
-    #[error("节目已过期：タイムフリー 仅播出后 7 天内可听（节目 {ft} ~ {to}，当前 {now}）")]
-    Expired { ft: String, to: String, now: String },
+    #[error("服务端拒绝播放请求（HTTP {status}）：节目可能已过期、超出タイムフリー可听期限或不支持回放{detail}")]
+    TimefreeUnavailable { status: u16, detail: String },
     #[error("节目尚未开播（{ft} 在未来，播出后 7 天内可录制）")]
     NotAired { ft: String },
     #[error("ffmpeg 未找到：请安装 ffmpeg 并加入 PATH，或用 --ffmpeg <path> 指定")]

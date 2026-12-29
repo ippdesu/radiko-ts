@@ -1,4 +1,5 @@
 use crate::auth::Auth;
+use crate::error::AppError;
 use crate::util;
 use anyhow::{anyhow, bail, Result};
 use chrono::{DateTime, FixedOffset};
@@ -91,17 +92,40 @@ fn ts_from_url(url: &str) -> Result<DateTime<FixedOffset>> {
     util::parse_ts(&ts.replace('_', "")).map_err(|e| anyhow!("分片时间解析失败 {url}: {e}"))
 }
 
+fn classify_http_error(status: u16, body: &str) -> anyhow::Error {
+    let normalized = body.split_whitespace().collect::<Vec<_>>().join(" ");
+    let snippet = if normalized.chars().count() > 200 {
+        let s: String = normalized.chars().take(200).collect();
+        format!("{s}...")
+    } else {
+        normalized
+    };
+    let detail = if snippet.is_empty() {
+        String::new()
+    } else {
+        format!("（{snippet}）")
+    };
+    if matches!(status, 400 | 403 | 404) {
+        anyhow!(AppError::TimefreeUnavailable { status, detail })
+    } else {
+        anyhow!("playlist 请求失败: HTTP {status}{detail}")
+    }
+}
+
 async fn get_with_auth(client: &Client, url: &str, auth: &Auth) -> Result<String> {
-    Ok(client
+    let resp = client
         .get(url)
         .header("X-Radiko-AreaId", &auth.area)
         .header("X-Radiko-AuthToken", &auth.token)
         .header("Origin", "https://radiko.jp")
         .send()
-        .await?
-        .error_for_status()?
-        .text()
-        .await?)
+        .await?;
+    let status = resp.status();
+    let text = resp.text().await.unwrap_or_default();
+    if !status.is_success() {
+        return Err(classify_http_error(status.as_u16(), &text));
+    }
+    Ok(text)
 }
 
 #[cfg(test)]
@@ -122,5 +146,46 @@ mod tests {
             w.segments[0].ts.format("%Y%m%d%H%M%S").to_string(),
             "20260101010000"
         );
+    }
+
+    #[test]
+    fn classifies_http_errors() {
+        let err = classify_http_error(403, "  forbidden\n  expired  ");
+        let app = err.downcast_ref::<AppError>().expect("should be TimefreeUnavailable");
+        match app {
+            AppError::TimefreeUnavailable { status, detail } => {
+                assert_eq!(*status, 403);
+                assert_eq!(detail, "（forbidden expired）");
+            }
+            other => panic!("unexpected variant: {other:?}"),
+        }
+
+        let err_empty = classify_http_error(403, "   \n\t  ");
+        let msg_empty = err_empty.to_string();
+        assert!(msg_empty.contains("HTTP 403"));
+        assert!(!msg_empty.contains("（  "));
+
+        let err_404 = classify_http_error(404, "not found");
+        assert!(matches!(
+            err_404.downcast_ref::<AppError>(),
+            Some(AppError::TimefreeUnavailable { status: 404, .. })
+        ));
+
+        let err_500 = classify_http_error(500, "internal error");
+        assert!(err_500.downcast_ref::<AppError>().is_none());
+        assert_eq!(
+            err_500.to_string(),
+            "playlist 请求失败: HTTP 500（internal error）"
+        );
+
+        let long_body = "a".repeat(250);
+        let err_long = classify_http_error(400, &long_body);
+        match err_long.downcast_ref::<AppError>().unwrap() {
+            AppError::TimefreeUnavailable { status, detail } => {
+                assert_eq!(*status, 400);
+                assert_eq!(detail, &format!("（{}...）", "a".repeat(200)));
+            }
+            other => panic!("unexpected variant: {other:?}"),
+        }
     }
 }
