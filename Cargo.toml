@@ -1,6 +1,6 @@
 [package]
 name = "radiko-ts"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "radiko.jp タイムフリー 节目抓取/定时录制工具 (Rust)"
 license = "MIT"
